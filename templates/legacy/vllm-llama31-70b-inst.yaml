@@ -1,0 +1,37 @@
+apiVersion: api.llm.ocisd4.io/v1beta1
+kind: ModelServing
+metadata:
+  annotations:
+  finalizers:
+  - finalizers.llm.ocisd4.io
+  name: vllm-llama31-70b-inst
+  namespace: default
+spec:
+  inferenceServer:
+    properties:
+      trustRemoteCode: false
+      dtype: bfloat16
+      gpuMemoryUtilization: 0.87
+      #image: keyword1983/vllm-apiserver:v0.5.1
+      #image: vllm/vllm-openai:v0.4.3
+      image: ociscloud/vllm-apiserver:v0.5.3.post1
+      maxModelLen: 32768
+      maxNumBatchedTokens: 32768
+      maxNumSeqs: 64
+      repositoryName:  Meta-Llama-3.1-70B-Instruct
+      #nodeName: devg801-3960709-iaas
+      nodeName: ocis-esc8000-e11p-02
+      #nodeName: inferserverg810-4579716-iaas
+      #nodeName: inferserverg401-3959569-iaas
+      #nodeName: inferserverg804-3945688-iaas
+      #enablePrefixCaching: false
+      #enableChunkedPrefill: true
+      #enforceEager: True
+      tpSize: 4
+    type: vllm
+  model:
+    properties:
+      repositoryName: Meta-Llama-3.1-70B-Instruct
+      mountRootPath: /home/ocisadmin/.models
+      volumeName: model
+    type: model-volume

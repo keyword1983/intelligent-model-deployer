@@ -1,0 +1,80 @@
+apiVersion: api.llm.ocisd4.io/v1beta1
+kind: ModelServing
+metadata:
+  name: vllm-llama31-8b-inst-4090
+spec:
+  inferenceServer:
+    properties:
+      dtype: bfloat16
+      gpuMemoryUtilization: 0.96
+      image: ociscloud/vllm-apiserver:v0.5.3.post1
+      maxModelLen: 32768 
+      maxNumBatchedTokens: 32768
+      maxNumSeqs: 32
+      #modelName: Meta-Llama-3.1-8B-Instruct
+      repositoryName: Meta-Llama-3.1-8B-Instruct
+      nodeName: ws790
+      enforceEager: True 
+      #tpParallelSize: 1
+      tpSize: 1
+      #env:
+      #- name: VLLM_ATTENTION_BACKEND
+      #  value: FLASHINFER      
+      resources:
+        limits:
+          memory: 48Gi
+        requests:
+          memory: 48Gi
+    type: vllm
+  model:
+    properties:
+      #modelName: Meta-Llama-3.1-8B-Instruct
+      repositoryName: Meta-Llama-3.1-8B-Instruct
+      #path: /home/ocisadmin/.models
+      mountRootPath: /home/ocisadmin/.models
+      volumeName: model
+    type: model-volume
+#---
+#apiVersion: v1
+#kind: Service
+#metadata:
+#  annotations:
+#    konghq.com/connect-timeout: "300000"
+#    konghq.com/read-timeout: "300000"
+#    konghq.com/write-timeout: "300000"
+#  labels:
+#    app: vllm-llama31-8b-inst-4090
+#  name: vllm-llama31-8b-inst-4090-service
+#spec:
+#  ports:
+#  - name: infer
+#    port: 5000
+#    protocol: TCP
+#    targetPort: 5000
+#  selector:
+#    app: vllm-llama31-8b-inst-4090
+#  type: ClusterIP 
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  name: vllm-llama31-8b-inst-4090
+spec:
+  ingressClassName: kong
+  rules:
+  - host: vllm-llama31-8b-inst-4090-61-222-206-87.sslip.io
+    http:
+      paths:
+      - backend:
+          service:
+            name: vllm-llama31-8b-inst-4090-service
+            port:
+              number: 5000
+        path: /
+        pathType: ImplementationSpecific
+  tls:
+  - hosts:
+    - vllm-llama31-8b-inst-4090-61-222-206-87.sslip.io
+    secretName: vllm-llama31-8b-inst-4090-61-222-206-87.sslip.io

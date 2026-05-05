@@ -1,0 +1,59 @@
+apiVersion: genai.asus.com/v1
+kind: ModelServing
+metadata:
+  name: vllm-a40-gemma-4-26b-a4b-it
+  namespace: default
+spec:
+  replicas: 1
+  workloadKind: StatefulSet
+  model: local://gemma-4-26B-A4B-it
+  format: safetensors
+  engine:
+    monitoring: true
+    resourceProfile: a40-2gpu 
+    type: engine
+    properties:
+      type: vllm
+      probe:
+        path: /health
+      servicePort: 5000
+      image: vllm/vllm-openai:gemma4 
+      #image: vllm/vllm-openai:v0.19.0
+      command:
+      #- sleep
+      #- infinity
+      - python3
+      - -m
+      - vllm.entrypoints.openai.api_server
+      - --served-model-name=$(MODEL_NAME)
+      - --dtype=bfloat16
+      - --port=5000
+      - --model=$(MODEL)
+      - --tensor-parallel-size=$(TPSIZE)
+      - --max-num-batched-tokens=$(MAX_NUM_BATCHED_TOKENS)
+      - --max-model-len=$(MAX_MODEL_LEN)
+      - --max-num-seqs=$(MAX_NUM_SEQS)
+      - --gpu-memory-utilization=$(GPU_MEMORY_UTILIZATION)
+      - --async-scheduling
+      - --enable-auto-tool-choice
+      - --reasoning-parser=gemma4
+      - --tool-call-parser=gemma4
+      - --limit-mm-per-prompt $(MM_NUM)
+      env:
+      - name: TPSIZE
+        value: "2"
+      - name: MAX_NUM_BATCHED_TOKENS
+        value: "16384"
+      - name: MAX_MODEL_LEN
+        value: "131072"
+      - name: MAX_NUM_SEQS
+        value: "8"
+      - name: MM_NUM
+        value: '{"image": 1, "audio": 0, "video": 0}'
+      - name: GPU_MEMORY_UTILIZATION
+        value: "0.95"
+      - name: VLLM_NO_USAGE_STATS
+        value: "1"
+      - name: VLLM_DO_NOT_TRACK
+        value: "1" 
+ 

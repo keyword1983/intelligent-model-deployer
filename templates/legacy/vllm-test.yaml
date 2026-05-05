@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-test
+spec:
+  replicas: 1  # You can adjust the number of replicas as needed
+  selector:
+    matchLabels:
+      app: vllm-test
+  strategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: vllm-test
+    spec:
+            #nodeName: inferserverga801-4461442-iaas
+            #nodeName: ws-e900-g4-ws980t
+            #nodeName: ocis-esc4000a-e11
+      nodeName: esc8000-01
+        #nodeName: ocis-esc4000a-e11
+            #nodeName: devg401-3960742-iaas
+            #nodeName: devg801-3960709-iaas
+            #nodeName: inferserverg808-4579980-iaas
+            #nodeName: inferserverga802-4450414-iaas
+      runtimeClassName: nvidia
+      containers:
+      - name: vllm
+        #image: nvcr.io/nvidia/pytorch:23.10-py3
+        #image: ociscloud/vllm-apiserver:ocisext_v0.6.0-benchmark
+        #image: ociscloud/vllm-apiserver:v0.6.3.post1
+        #image: keyword1983/vllm-openai:test
+        #image: keyword1983/vllm-apiserver:v0.4.0.post1
+        #image: keyword1983/vllm-apiserver:v0.12.0
+        #image: vllm/vllm-omni:v0.14.0rc1
+        image: vllm/vllm-openai:v0.15.0
+        #image: ociscloud/vllm-openai:f62cad
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8000
+        env:
+        - name: HUGGING_FACE_HUB_TOKEN
+          value: "<secret>"
+        - name: NVIDIA_VISIBLE_DEVICES
+          value: "none"
+        - name: TPSIZE
+          value: "1"
+        - name: MAX_NUM_BATCHED_TOKENS
+          value: "32768"
+        - name: MAX_MODEL_LEN
+          value: "32768"
+        - name: MAX_NUM_SEQS
+          value: "128"
+        - name: GPU_MEMORY_UTILIZATION
+          value: "0.9"
+        - name: VLLM_NO_USAGE_STATS
+          value: "1"
+        - name: VLLM_DO_NOT_TRACK
+          value: "1"
+        - name: VLLM_ATTENTION_BACKEND
+          value: TRITON_ATTN_VLLM_V1
+        args:
+                #- "--model"
+                #- "/models/mixtral-8x7b-sft"
+                #- "--tensor-parallel-size"
+                #- "4"
+                #- "--max-num-batched-tokens"
+                #- "32768"
+        - "sleep infinity"
+        command:
+        - /bin/bash
+        - -c
+        securityContext:
+          privileged: true
+        resources:
+          limits:
+            nvidia.com/gpu: 1
+          requests:
+            nvidia.com/gpu: 1
+        volumeMounts:
+        - name: cache
+          mountPath: /dev/shm
+        - name: models
+          mountPath: /models/
+      imagePullSecrets:
+      - name: regcred-ocis
+      volumes:
+      - name: cache
+        emptyDir:
+          medium: Memory
+          sizeLimit: 64Gi
+      - name: models
+        hostPath:
+                #path: /tmp/  # Update the hostPath as needed
+          path: /mnt/nfs/data/models  # Update the hostPath as needed
+          type: Directory
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-test-service
+spec:
+  selector:
+    app: vllm-test
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+      #type: ClusterIP  # You can change the service type as needed
+  type: NodePort  # You can change the service type as needed

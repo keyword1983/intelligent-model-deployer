@@ -1,0 +1,29 @@
+apiVersion: genai.asus.com/v1
+kind: ModelServing
+metadata:
+  name: vllm-llama3-8b-ffm-inst-fp8
+spec:
+  inferenceServer:
+    properties:
+      dtype: bfloat16
+      gpuMemoryUtilization: 0.9
+      image: ociscloud/vllm-apiserver:v0.6.0
+      maxModelLen: 8192
+      maxNumBatchedTokens: 8192
+      maxNumSeqs: 64
+      enforceEager: False 
+      repositoryName:  llama3-8b-instruct-ft-0522-FP8-V100
+      nodeName: ws790 
+      tpParallelSize: 1
+      resources:
+        limits:
+          memory: 48Gi
+        requests:
+          memory: 48Gi
+    type: vllm
+  model:
+    properties:
+      modelName: llama3-8b-instruct-ft-0522-FP8-V100
+      volumeName: models
+      mountRootPath: /home/ocisadmin/.models
+    type: model-volume

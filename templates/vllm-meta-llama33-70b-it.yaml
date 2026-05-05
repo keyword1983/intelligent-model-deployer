@@ -1,0 +1,45 @@
+apiVersion: genai.asus.com/v1
+kind: ModelServing
+metadata:
+  name: vllm-meta-llama33-70b-it 
+  namespace: default
+spec:
+  replicas: 1
+  format: safetensors
+  workloadKind: StatefulSet
+  model: local://Llama-3.3-70B-Instruct
+  engine:
+    type: engine
+    monitoring: true
+    resourceProfile: a40-8gpu
+    properties:
+      type: vllm
+      servicePort: 5000
+      probe:
+        path: "/health"
+      image: vllm/vllm-openai:v0.9.0.1
+      command:
+      - python3
+      - -m
+      - vllm.entrypoints.openai.api_server
+      - --served-model-name=$(MODEL_NAME)
+      - --dtype=bfloat16
+      - --port=5000
+      - --model=$(MODEL)
+      - --tensor-parallel-size=$(TPSIZE)
+      - --max-num-batched-tokens=$(MAX_NUM_BATCHED_TOKENS)
+      - --max-model-len=$(MAX_MODEL_LEN)
+      - --max-num-seqs=$(MAX_NUM_SEQS)
+      - --gpu-memory-utilization=$(GPU_MEMORY_UTILIZATION)
+      env:
+      - name: TPSIZE
+        value: "8"
+      - name: MAX_NUM_BATCHED_TOKENS
+        value: "8192"
+      - name: MAX_MODEL_LEN
+        value: "32768"
+      - name: MAX_NUM_SEQS
+        value: "32"
+      - name: GPU_MEMORY_UTILIZATION
+        value: "0.9"
+ 

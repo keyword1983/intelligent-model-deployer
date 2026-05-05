@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.DS_Store
+patch_out.txt
+create_github_repo.sh
+git_init_push.sh
+git_clean_push.sh
+git_squash.sh

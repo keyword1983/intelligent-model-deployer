@@ -1,0 +1,40 @@
+apiVersion: genai.asus.com/v1
+kind: ModelServing
+metadata:
+  name: vllm-a40-qwen35-27b
+  namespace: default
+spec:
+  replicas: 1
+  workloadKind: StatefulSet
+  model: local://Qwen3.5-27B
+  format: safetensors
+  engine:
+    monitoring: true
+    resourceProfile: a40-2gpu 
+    type: engine
+    properties:
+      type: vllm
+      probe:
+        path: /health
+      servicePort: 5000
+      #image: vllm/vllm-openai:gptoss
+      image: vllm/vllm-openai:v0.18.0
+      command:
+      - sleep
+      - infinity
+      env:
+      - name: TPSIZE
+        value: "2"
+      - name: MAX_NUM_BATCHED_TOKENS
+        value: "262144"
+      - name: MAX_MODEL_LEN
+        value: "262144"
+      - name: MAX_NUM_SEQS
+        value: "4"
+      - name: GPU_MEMORY_UTILIZATION
+        value: "0.9"
+      - name: VLLM_NO_USAGE_STATS
+        value: "1"
+      - name: VLLM_DO_NOT_TRACK
+        value: "1" 
+ 

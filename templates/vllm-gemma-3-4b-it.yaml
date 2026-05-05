@@ -1,0 +1,46 @@
+apiVersion: genai.asus.com/v1
+kind: ModelServing
+metadata:
+  name: vllm-gemma-3-4b-it
+spec:
+  format: safetensors
+  replicas: 1
+  workloadKind: StatefulSet
+  model: local://gemma-3-4b-it
+  engine:
+    monitoring: true
+    resourceProfile: a40-1gpu
+    properties:
+      type: vllm
+      servicePort: 5000
+      probe:
+        path: "/health"
+      image: vllm/vllm-openai:v0.9.0.1
+      #image: ociscloud/vllm-openai:f62cad6
+      command:
+      - python3
+      - -m
+      - vllm.entrypoints.openai.api_server
+      - --served-model-name=$(MODEL_NAME)
+      - --dtype=bfloat16
+      - --port=5000
+      - --model=$(MODEL)
+      - --tensor-parallel-size=$(TPSIZE)
+      - --max-num-batched-tokens=$(MAX_NUM_BATCHED_TOKENS)
+      - --max-model-len=$(MAX_MODEL_LEN)
+      - --max-num-seqs=$(MAX_NUM_SEQS)
+      - --gpu-memory-utilization=$(GPU_MEMORY_UTILIZATION)
+      env:
+      - name: TPSIZE
+        value: "1"
+      - name: MAX_NUM_BATCHED_TOKENS
+        value: "16384"
+      - name: MAX_MODEL_LEN
+        value: "16384"
+      - name: MAX_NUM_SEQS
+        value: "16"
+      - name: GPU_MEMORY_UTILIZATION
+        value: "0.9"
+    type: engine
+
+ 
